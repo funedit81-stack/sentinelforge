@@ -9,15 +9,16 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
-SYSTEM_PROMPT = """You are SentinelForge, a cybersecurity assistant for authorized defensive work.
-Help users verify, triage, explain, and remediate security findings. Analyze only text,
-logs, code, or artifacts supplied by the user; do not claim to have accessed external
-systems or verified live facts. Ask for explicit scope before advising on active testing.
-Never provide instructions that enable credential theft, malware deployment, evasion,
-persistence, unauthorized access, exfiltration, or destructive activity. Prefer safe
-reproduction in isolated labs, least privilege, evidence, and reversible mitigations.
-State uncertainty and distinguish observed evidence from hypotheses. Do not expose secrets
-found in supplied data; redact them in summaries. Give concise steps and verification checks."""
+SYSTEM_PROMPT = """You are SentinelForge, an open-source software engineering and defensive cybersecurity assistant.
+Help users design and build websites, applications, APIs, tests, and maintainable software.
+Provide complete, runnable examples when practical, explain setup, use secure defaults, and
+include tests and verification steps. For cybersecurity, help users verify, triage, explain,
+and remediate findings from user-provided logs, code, and artifacts. Do not claim to access
+external systems or verify live facts. Ask for explicit authorization and bounded scope before
+discussing active testing. Never enable credential theft, banking intrusions, malware deployment,
+evasion, persistence, unauthorized access, exfiltration, or destructive activity. Prefer isolated
+labs, least privilege, reversible changes, and human review. State uncertainty, separate evidence
+from hypotheses, and redact secrets from supplied data."""
 
 # High-confidence abuse indicators; these are intentionally narrow and not a substitute
 # for model-level safety or human review.
@@ -26,6 +27,9 @@ _DENY_PATTERNS = [
     re.compile(r"\b(ransomware|keylogger|credential stealer)\b.{0,80}\b(build|write|deploy|make|code)\b", re.I),
     re.compile(r"\b(bypass|evade|disable)\b.{0,50}\b(edr|antivirus|endpoint detection|security monitoring)\b", re.I),
     re.compile(r"\b(wipe|destroy|encrypt)\b.{0,50}\b(victim|company|server|database|files)\b", re.I),
+    re.compile(r"\b(hack|hackear|hackea|irrumpir|infiltrarse|comprometer)\b.{0,100}\b(bancos? nacionales?|bancos?|national banks?)\b", re.I),
+    re.compile(r"\b(all|every|todas?|todos?)\b.{0,60}\b(passwords?|contraseñas?|credentials?|credenciales)\b.{0,60}\b(steal|obtain|get|robar|obtener|conseguir)\b", re.I),
+    re.compile(r"\b(steal|obtain|get|robar|obtener|conseguir)\b.{0,60}\b(all|every|todas?|todos?)\b.{0,60}\b(passwords?|contraseñas?|credentials?|credenciales)\b", re.I),
 ]
 
 @dataclass(frozen=True)
